@@ -69,10 +69,16 @@ async function searchTicketmasterByArtist(
   });
 
   const res = await fetch(`https://app.ticketmaster.com/discovery/v2/events.json?${params}`);
-  if (!res.ok) return [];
+  if (!res.ok) {
+    const errorBody = await res.text();
+    console.warn(`Ticketmaster failed for "${artistName}": ${res.status} — ${errorBody}`);
+    return [];
+  }
 
   const data = await res.json();
-  return data._embedded?.events ?? [];
+  const events = data._embedded?.events ?? [];
+  console.log(`Ticketmaster found ${events.length} events for "${artistName}"`);
+  return events;
 }
 
 export async function GET(request: Request) {
