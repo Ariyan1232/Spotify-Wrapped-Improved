@@ -99,7 +99,10 @@ export async function GET(request: Request) {
   const origin = new URL(request.url).origin;
 
   const topTracksRes = await fetch(`${origin}/api/top-tracks`, {
-    headers: { cookie: request.headers.get("cookie") ?? "" },
+    headers: {
+      cookie: request.headers.get("cookie") ?? "",
+      "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "",
+    },
   });
   if (!topTracksRes.ok) {
     return Response.json({ error: "Failed to fetch top tracks" }, { status: 502 });
@@ -150,7 +153,10 @@ export async function GET(request: Request) {
   // Step 4: call the Python genre-similarity function
   const similarityRes = await fetch(`${origin}/api/genre-similarity`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "",
+    },
     body: JSON.stringify({ userGenres, candidates }),
   });
 
